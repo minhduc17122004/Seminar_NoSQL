@@ -2,6 +2,33 @@
 
 Kế hoạch và tài liệu chuẩn bị seminar cho học phần **Cơ sở dữ liệu (IT004)**, chủ đề **Topic 04 – NoSQL Database Systems**. Nhóm gồm 5 thành viên, thời lượng trình bày tối đa 60 phút.
 
+## SalesDB · Demo MongoDB
+
+**[Cài đặt](docs/installation.md) · [Kịch bản 10 phút](docs/demo_guide.md) · [Mô hình dữ liệu](docs/database_design.md) · [Lời dẫn, quiz và Q&A](docs/presentation_script.md) · [Ảnh dự phòng](screenshots/)**
+
+![Tổng quan ứng dụng SalesDB](screenshots/dashboard.png)
+
+Ứng dụng Streamlit dùng PyMongo để thao tác trên MongoDB thật. Có thể quản lý hồ sơ khách, sản phẩm và các đơn nhiều món, xem JSON, thống kê hoặc chuyển qua phần trình diễn từng bước. Ví dụ minh họa schema linh hoạt bằng các bộ thông số sản phẩm và hình thức nhận hàng khác nhau.
+
+### Chạy nhanh
+
+Dùng Python 3.11 hoặc 3.12 và MongoDB thử nghiệm đang chạy tại 127.0.0.1:27017. Mở terminal tại thư mục gốc trong môi trường Python riêng, thực hiện lần lượt:
+
+```sh
+python -m pip install -r requirements.txt
+python -m app.database
+python -m streamlit run app.py
+```
+
+Mở [giao diện local](http://127.0.0.1:8501) rồi chọn **Mở phần trình diễn**. Để chạy từng lệnh trong mongosh, xem [kịch bản](docs/demo_guide.md). Để dùng Atlas, xem [hướng dẫn](docs/installation.md). Không lưu URI có mật khẩu trong mã nguồn.
+
+### Kiểm tra trước khi trình bày
+
+- Cơ sở dữ liệu **SalesDB** có 2 khách, 2 sản phẩm, 2 đơn ORD002 và ORD003. ORD001 chỉ được tạo ở bước 1.
+- Chạy lần lượt Create → Read → Update → Aggregate → Delete. Sau bước 4, hai đơn Completed tổng 16 triệu đồng và một đơn Pending 15,5 triệu đồng.
+- Trên máy có MongoDB cục bộ, cài `python -m pip install -r requirements-dev.txt` và chạy `python -m pytest -q`. Bộ kiểm thử dùng database tạm riêng.
+- Chỉ dùng dữ liệu giả và máy chủ demo. Ứng dụng phục vụ học tập trên máy cục bộ, chưa có xác thực người dùng.
+
 ## Mục tiêu
 
 - Giải thích bối cảnh ra đời của NoSQL và lý do sử dụng NoSQL bên cạnh cơ sở dữ liệu quan hệ.
@@ -50,6 +77,7 @@ Demo sử dụng một đơn hàng mẫu trong collection `orders`, thực hiệ
 - **Create:** thêm đơn hàng.
 - **Read:** tìm đơn hàng theo trạng thái.
 - **Update:** cập nhật trạng thái đơn hàng.
+- **Aggregate:** đếm và tính tổng giá trị đơn theo trạng thái.
 - **Delete:** xóa đơn hàng mẫu.
 
 Chuẩn bị trước database, collection, dữ liệu và kiểm thử lệnh. Chỉ sử dụng dữ liệu mẫu, không đưa thông tin cá nhân thật vào demo. Chuẩn bị ảnh chụp màn hình hoặc video dự phòng nếu môi trường demo trực tiếp gặp sự cố.

@@ -1,0 +1,15 @@
+[
+  {
+    "orderId":"ORD002","customerId":"CUS002","status":"Completed","total":1000000,
+    "items":[{"productId":"SP002","product":"Tai nghe","quantity":2,"price":500000}],
+    "pickupStoreId":"STORE01"
+  },
+  {
+    "orderId":"ORD003","customerId":"CUS001","status":"Pending","total":15500000,
+    "items":[
+      {"productId":"SP001","product":"Laptop","quantity":1,"price":15000000},
+      {"productId":"SP002","product":"Tai nghe","quantity":1,"price":500000}
+    ],
+    "shippingAddress":{"city":"TP.HCM","street":"12 Đường Mẫu"}
+  }
+]

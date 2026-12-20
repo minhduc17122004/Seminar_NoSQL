@@ -1,0 +1,5 @@
+{
+  "_id":"seminar-salesdb-ORD001",
+  "orderId":"ORD001","customerId":"CUS001","status":"Pending","total":15000000,
+  "items":[{"productId":"SP001","product":"Laptop","quantity":1,"price":15000000}]
+}

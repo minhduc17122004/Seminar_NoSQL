@@ -1,0 +1,4 @@
+[
+  {"productId":"SP001","name":"Laptop","category":"Máy tính","price":15000000,"specs":{"ram":"16GB","cpu":"i5"},"warrantyMonths":24},
+  {"productId":"SP002","name":"Tai nghe","category":"Phụ kiện","price":500000,"specs":{"connection":"Bluetooth","batteryHours":30},"colors":["Đen","Vàng"]}
+]

@@ -1,0 +1,4 @@
+[
+  {"customerId":"CUS001","name":"An","email":"an@example.com","city":"TP.HCM"},
+  {"customerId":"CUS002","name":"Bình","phone":"0900000002","member":{"tier":"Silver","points":20}}
+]
