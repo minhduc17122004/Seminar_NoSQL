@@ -1,33 +1,108 @@
-# Seminar: Các hệ quản trị cơ sở dữ liệu NoSQL
+# SalesDB · Seminar NoSQL (IT004)
 
-Kế hoạch và tài liệu chuẩn bị seminar cho học phần **Cơ sở dữ liệu (IT004)**, chủ đề **Topic 04 – NoSQL Database Systems**. Nhóm gồm 5 thành viên, thời lượng trình bày tối đa 60 phút.
+SalesDB là ứng dụng quản lý đơn hàng dùng Streamlit, PyMongo và MongoDB. Trong phần trình diễn, bạn sẽ tạo một đơn hàng, tìm các đơn đang chờ, cập nhật trạng thái, thống kê giá trị đơn và xóa đơn mẫu.
 
-## SalesDB · Demo MongoDB
+[Kịch bản 10 phút](docs/demo_guide.md) · [Thiết kế dữ liệu](docs/database_design.md) · [Compass và Atlas](docs/installation.md) · [Lời dẫn và quiz](docs/presentation_script.md) · [Ảnh dự phòng](screenshots/)
 
-**[Cài đặt](docs/installation.md) · [Kịch bản 10 phút](docs/demo_guide.md) · [Mô hình dữ liệu](docs/database_design.md) · [Lời dẫn, quiz và Q&A](docs/presentation_script.md) · [Ảnh dự phòng](screenshots/)**
+## Cài đặt lần đầu trên Windows
 
-![Tổng quan ứng dụng SalesDB](screenshots/dashboard.png)
+Cài [Git](https://git-scm.com/download/win), [Python](https://www.python.org/downloads/windows/) 3.11 hoặc 3.12 và [Docker Desktop](https://www.docker.com/products/docker-desktop/). Mở Docker Desktop và chờ Docker Engine chạy. Bạn không cần cài thêm MongoDB Server, Compass hay mongosh trên Windows nếu chỉ dùng giao diện web.
 
-Ứng dụng Streamlit dùng PyMongo để thao tác trên MongoDB thật. Có thể quản lý hồ sơ khách, sản phẩm và các đơn nhiều món, xem JSON, thống kê hoặc chuyển qua phần trình diễn từng bước. Ví dụ minh họa schema linh hoạt bằng các bộ thông số sản phẩm và hình thức nhận hàng khác nhau.
+Các lệnh dưới đây chạy trong **PowerShell**. Cấu hình đã kiểm thử gồm Python 3.11.7, MongoDB 8.0.17, Streamlit 1.51.0 và PyMongo 4.15.4.
 
-### Chạy nhanh
+### 1. Tải mã nguồn
 
-Dùng Python 3.11 hoặc 3.12 và MongoDB thử nghiệm đang chạy tại 127.0.0.1:27017. Mở terminal tại thư mục gốc trong môi trường Python riêng, thực hiện lần lượt:
-
-```sh
-python -m pip install -r requirements.txt
-python -m app.database
-python -m streamlit run app.py
+```powershell
+git clone https://github.com/minhduc17122004/Seminar_NoSQL.git
+cd Seminar_NoSQL
 ```
 
-Mở [giao diện local](http://127.0.0.1:8501) rồi chọn **Mở phần trình diễn**. Để chạy từng lệnh trong mongosh, xem [kịch bản](docs/demo_guide.md). Để dùng Atlas, xem [hướng dẫn](docs/installation.md). Không lưu URI có mật khẩu trong mã nguồn.
+Nếu đã có mã nguồn, mở PowerShell tại thư mục chứa `app.py` và `requirements.txt`. Chạy tất cả lệnh tiếp theo từ thư mục này.
 
-### Kiểm tra trước khi trình bày
+### 2. Tạo môi trường Python
 
-- Cơ sở dữ liệu **SalesDB** có 2 khách, 2 sản phẩm, 2 đơn ORD002 và ORD003. ORD001 chỉ được tạo ở bước 1.
-- Chạy lần lượt Create → Read → Update → Aggregate → Delete. Sau bước 4, hai đơn Completed tổng 16 triệu đồng và một đơn Pending 15,5 triệu đồng.
-- Trên máy có MongoDB cục bộ, cài `python -m pip install -r requirements-dev.txt` và chạy `python -m pytest -q`. Bộ kiểm thử dùng database tạm riêng.
-- Chỉ dùng dữ liệu giả và máy chủ demo. Ứng dụng phục vụ học tập trên máy cục bộ, chưa có xác thực người dùng.
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Nếu dùng Python 3.12, thay `-3.11` bằng `-3.12`. Tệp `requirements-dev.txt` cài cả ứng dụng và pytest. Các lệnh gọi trực tiếp Python trong `.venv` nên bạn có thể bỏ qua bước kích hoạt môi trường.
+
+### 3. Khởi tạo MongoDB riêng cho demo
+
+Kiểm tra cổng 27017 trước khi tạo container. Nếu lệnh trả về một tiến trình đang lắng nghe, hãy xác định dịch vụ đó trước khi tiếp tục để tránh ghi dữ liệu mẫu vào máy chủ khác.
+
+```powershell
+Get-NetTCPConnection -LocalPort 27017 -State Listen -ErrorAction SilentlyContinue
+```
+
+Khi cổng trống, chạy lệnh sau **một lần**. Docker lưu dữ liệu trong volume `salesdb-seminar` để giữ lại khi dừng container.
+
+```powershell
+docker run -d --name salesdb-seminar -p 127.0.0.1:27017:27017 -v salesdb-seminar:/data/db mongo:8.0.17
+docker exec salesdb-seminar mongosh --quiet --eval "db.adminCommand({ping: 1})"
+```
+
+Chờ kết quả `{ ok: 1 }` trước khi nạp dữ liệu. Nếu MongoDB còn khởi động, chạy lại riêng lệnh `docker exec` sau vài giây.
+
+### 4. Nạp dữ liệu và mở ứng dụng
+
+```powershell
+$env:MONGODB_URI = "mongodb://127.0.0.1:27017"
+.\.venv\Scripts\python.exe -m app.database
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
+```
+
+Mở **[http://127.0.0.1:8501](http://127.0.0.1:8501)** và giữ cửa sổ PowerShell đang chạy. Với database mới, trang tổng quan hiển thị **2 khách hàng, 2 sản phẩm, 2 đơn hàng** và tổng giá trị **16.500.000 đ**.
+
+Lệnh nạp dữ liệu chỉ bổ sung mã còn thiếu và giữ các chỉnh sửa trước đó. Ứng dụng chưa có đăng nhập. Chỉ dùng dữ liệu giả trên máy cục bộ và không đưa tệp `.env` chứa thông tin kết nối lên Git.
+
+![Trang tổng quan SalesDB](screenshots/dashboard.png)
+
+## Chạy lại sau khi khởi động máy
+
+Mở Docker Desktop rồi chạy các lệnh sau trong thư mục dự án. Nếu container đang chạy, có thể bỏ qua dòng đầu.
+
+```powershell
+docker start salesdb-seminar
+$env:MONGODB_URI = "mongodb://127.0.0.1:27017"
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501
+```
+
+Để kết thúc, nhấn **Ctrl+C** trong cửa sổ Streamlit rồi chạy `docker stop salesdb-seminar`.
+
+## Trình diễn trong 5 bước
+
+Trên trang **Tổng quan**, chọn **Mở phần trình diễn**. Trước bước 1, danh sách đơn chỉ gồm `ORD002` và `ORD003`.
+
+| Bước | Kết quả cần thấy |
+| --- | --- |
+| 01 · Create | An đặt một laptop giá 15.000.000 đ. Đơn ORD001 có trạng thái Pending. |
+| 02 · Read | Truy vấn trả về hai đơn Pending là ORD001 và ORD003. |
+| 03 · Update | ORD001 chuyển sang Completed. MongoDB báo một đơn được sửa. |
+| 04 · Aggregate | Hai đơn Completed có tổng giá trị 16.000.000 đ. Một đơn Pending có giá trị 15.500.000 đ. |
+| 05 · Delete | ORD001 bị xóa. Truy vấn lại trả về `null`, còn ORD002 và ORD003. |
+
+Chọn **Lặp lại từ đầu** để diễn lại. Nếu dừng giữa chừng, mở **Khôi phục khi buổi tập bị gián đoạn** → **Đặt lại đơn trình diễn**. Thao tác này chỉ xóa ORD001 có định danh của kịch bản.
+
+## Kiểm thử và xử lý sự cố
+
+Khi MongoDB đang chạy, mở PowerShell thứ hai tại thư mục dự án và chạy
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Kết quả đã kiểm thử là **20 passed**. Mỗi ca tạo rồi xóa một database tạm trên `127.0.0.1:27017`. Bộ kiểm thử luôn dùng địa chỉ này, kể cả khi ứng dụng trỏ tới Atlas.
+
+| Hiện tượng | Cách xử lý |
+| --- | --- |
+| Không tìm thấy Python 3.11 | Chạy `py -0p` để xem phiên bản đã cài. Nếu có 3.12, dùng `py -3.12` ở bước 2. |
+| Docker báo tên container đã tồn tại | Kiểm tra bằng `docker ps -a --filter name=salesdb-seminar`. Nếu đúng container demo đã tạo, dùng `docker start salesdb-seminar`. |
+| Không kết nối được MongoDB | Mở Docker Desktop, kiểm tra `docker ps` và chạy lại lệnh ping ở bước 3. |
+| Cổng 8501 đang được dùng | Nếu SalesDB đã chạy, mở lại trang hiện tại. Nếu ứng dụng khác dùng cổng, đổi sang `--server.port 8502` rồi mở [cổng 8502](http://127.0.0.1:8502). |
+| Bước Create bị chặn | Kiểm tra hai đơn nền, tên và giá SP001 trong [dữ liệu mẫu](data/products.json). Nếu có đơn ngoài kịch bản, dùng database demo riêng để tránh mất dữ liệu. |
+
 
 ## Mục tiêu
 
