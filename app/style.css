@@ -1,0 +1,98 @@
+
+[data-testid="stHeader"] {background:transparent}
+[data-testid="stSidebar"] p,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] small {color:#e0f7f4}
+[data-testid="stSidebar"] [data-testid="stRadio"] label {padding:.65rem .9rem;border-radius:.6rem;width:100%;margin-bottom:.15rem}
+[data-testid="stSidebar"] [role="radiogroup"] {width:100%;gap:.25rem}
+[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child {display:none}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#154958}
+[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stMetric"] {background:white;border-color:#dbe6eb!important}
+[data-testid="stMetric"] {padding:1rem 1.3rem;border-radius:14px;border:1px solid}
+[data-testid="stMetricValue"] {font-weight:650;color:#0a5261;letter-spacing:-1px}
+h1,h2,h3 {letter-spacing:-.035em}
+.kicker {color:#00776d;font-size:.78rem;font-weight:bold;letter-spacing:.13em}
+.brand {font-size:2rem;letter-spacing:-.055em;font-weight:750;color:white}
+.brand span{color:#59dbc2}
+.bar {height:12px;background:#eaf1f4;border-radius:5px;margin:6px 0 5px;overflow:hidden}
+.bar div {height:100%;border-radius:5px}
+/* Chế độ trình chiếu */
+.block-container {padding:2.8rem 3.3rem 2rem;max-width:1450px}
+[data-testid="stSidebar"] {min-width:242px!important;max-width:258px!important;background:#073644}
+[data-testid="stSidebarUserContent"] {padding-top:2.2rem}
+[data-testid="stSidebar"] hr {border-color:#ffffff20;margin:1.2rem 0}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#125669;box-shadow:inset 3px 0 #69d6c3}
+[data-testid="stSidebar"] [data-testid="stRadio"] p {font-size:1.06rem}
+[data-testid="stSidebar"] button * {color:white}
+[data-testid="stSidebar"] button[kind="primary"] {background:#ffffff09;border:1px solid #ffffff36}
+.dbtag {font-size:.91rem;color:#bbe3e7}
+.brand:before,.dbtag:before {content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#61d6bd;margin:0 .65rem 2px 0}
+.brand:before {width:20px;height:6px;border-radius:50%;box-shadow:0 7px #61d6bd,0 14px #61d6bd;vertical-align:14px}
+h1,h2,h3,.orderhead b {color:#073e50;font-weight:740}
+h1 {font-size:clamp(1.65rem,2.4vw,2.3rem);line-height:1.24}
+.stButton button {border-radius:10px;font-weight:600;min-height:44px}
+.stButton button p {font-size:1rem;font-weight:600}
+.heading,.orderhead,.share {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading h1 {margin:0;padding:0 0 4px}
+.heading div {font-weight:650;color:#006577;background:#dbefef;border-radius:7px;padding:.38rem .84rem;white-space:nowrap}
+.track {display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 8px}
+.track span {padding-top:.52rem;color:#536b78;border-top:4px solid #d7e4e8;font-weight:500;text-align:center;white-space:nowrap}
+.track .active {border-color:#006479;color:#004c61;font-weight:750}
+.track .passed {border-color:#69cbbd;color:#027767}
+.question {font-size:1.05rem;color:#123847;font-weight:590;display:flex;gap:12px;align-items:center;line-height:1.42}
+.question span {flex:none;background:#d8efee;color:#026961;border-radius:50%;width:32px;line-height:32px;text-align:center;font-weight:700}
+.orderhead b {font-size:1.48rem;margin-right:16px}
+.orderhead span {color:#496371}
+.status {padding:.21rem .65rem;border-radius:100px;font-size:.92rem;font-weight:650}
+.status.Pending {color:#865511;background:#fff1d1}
+.status.Completed {color:#05624e;background:#d6f5e8}
+.status.Cancelled {color:#6f3835;background:#fde8e3}
+.sheet {overflow:auto;background:white;border:1px solid #d7e5e9;border-radius:13px}
+.sheet table {width:100%;border-collapse:collapse;font-size:1.02rem;text-align:left;color:#163744;line-height:1.42}
+.sheet th,.sheet td {border:0;border-bottom:1px solid #e4edef;padding:.77rem .86rem;vertical-align:middle}
+.sheet th {background:#07586a;color:#fff;font-weight:650;font-size:.92rem}
+.sheet tfoot td {background:#e1f3f2;color:#054e5b;font-weight:740}
+.sheet tbody tr:last-child td,.sheet tfoot td {border-bottom:none}
+.sheet .num {white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.lesson {background:#e5f4f3;padding:.92rem 1.1rem;border-left:4px solid #128c87;border-radius:0 10px 10px 0;font-size:1rem;line-height:1.48;color:#204752}
+.lesson strong {display:block;margin-bottom:3px;color:#005466;font-size:1.09rem}
+.jsonpaper {border-radius:13px;background:#08394a;overflow:auto}
+.jsonpaper>div {padding:.7rem 1.2rem;color:#a0ece0;font-weight:650;border-bottom:1px solid #ffffff25}
+.jsonpaper pre {padding:.88rem 1.17rem;color:#edf9fd;font-size:clamp(.82rem,1.06vw,1rem);margin:0;line-height:1.5;background:transparent}
+.jsonpaper mark {background:#ffd87d;color:#252c35;font-weight:700;border-radius:3px}
+.receipt {background:#05576a;color:white;padding:1.35rem;border-radius:13px;font-size:1rem}
+.receipt b {font-size:clamp(1.3rem,2vw,2rem);display:block;letter-spacing:-.02em;margin:.23rem 0 .57rem}
+.receipt small {color:#c3f7ef;font-size:.91rem}
+.share {margin-bottom:-.64rem;font-size:.96rem}
+[data-testid="stCode"] pre {font-size:.97rem;line-height:1.46}
+[role="tab"] p {font-size:1.01rem!important;font-weight:600}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {gap:1.6rem}
+@media(max-width:1200px){
+ .block-container {padding-left:1.8rem;padding-right:1.8rem}
+ .track span {font-size:.85rem}
+ .sheet th,.sheet td {padding:.62rem .55rem;font-size:.89rem}
+}
+@media(max-width:860px){
+ .block-container {padding:3.2rem 1rem}
+ .track {grid-template-columns:repeat(4,1fr)}
+ .track span {font-size:.77rem}
+ .heading div {font-size:.8rem}
+ [data-testid="stTabs"] [data-baseweb="tab-list"] {gap:.7rem}
+ [role="tab"] p {font-size:.88rem!important}
+ .sheet th,.sheet td,.sheet .status {font-size:.81rem;padding:.52rem .34rem}
+ .jsonpaper pre {font-size:.78rem;padding:.8rem}
+}
+/* So sánh thông số trên màn chiếu 16:9. */
+.sheet:has(tr:nth-child(8)) td {padding-top:.40rem;padding-bottom:.40rem}
+.st-key-view, .st-key-view [data-testid="stRadio"] {width:100%!important}
+@media(min-width:860px) and (max-height:800px){
+ .block-container {padding-top:1.7rem}
+ .track {margin:10px 0 2px}
+ .sheet td,.sheet th {padding:.48rem .7rem}
+ .sheet:has(tr:nth-child(8)) td {padding:.24rem .8rem}
+ .jsonpaper pre {font-size:.85rem;line-height:1.44}
+ .lesson {padding:.7rem .9rem}
+}
+@media(max-width:640px){
+ .jsonpaper pre {white-space:pre-wrap;overflow-wrap:anywhere}
+ .track {grid-template-columns:repeat(4,minmax(0,1fr))}
+ .track span {font-size:.71rem}
+}

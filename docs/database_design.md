@@ -26,7 +26,16 @@ SalesDB
 - Đơn hàng được đọc cùng các dòng hàng, nên lưu chúng trong items. Nhân viên xem trọn đơn bằng một lần đọc. Lưu tên và giá bán tại lúc đặt giúp hiển thị lịch sử sau khi sản phẩm đổi giá.
 - Mã khách và mã sản phẩm tham chiếu về hồ sơ gốc. Cách này tránh sao chép toàn bộ thông tin liên hệ hoặc cấu hình sản phẩm. Đổi lại, cần theo dõi phần dữ liệu lặp và kích thước mảng.
 - Ví dụ, với SP003 có thể lưu thêm `{"specs":{"waterproof":true},"sizes":[40,42]}` mà không phải cập nhật SP001 và SP002. Trong app, nhập cả productId, name và price khi tạo sản phẩm.
-- Thử đổi giá laptop **sau khi diễn**, rồi xem giá cũ trong ORD003. Đưa giá về 15000000 trước lần tập sau.
+## Kiểm chứng giá lúc mua ở slide 31
+
+Cả [Streamlit](../app/services.py) và [mongosh](../scripts/06_verify_price.js) dùng cùng [pipeline](../scripts/price_pipeline.json) trên MongoDB 8.0.17. Truy vấn dùng tùy chọn `let` của MongoDB 5.0 trở lên. Giá giả định là số nguyên VND từ 0 đến 1 tỷ đồng. Không sửa giá sản phẩm trước hay sau khi chạy.
+
+1. `$match` chọn ORD003. `$unwind` tách các dòng hàng.
+2. `$set` trong pipeline tạo trường tạm. `$cond` chỉ gán giá thử cho SP001. Sản phẩm khác giữ nguyên đơn giá lúc mua.
+3. `$group` lấy tổng đã lưu một lần bằng `$first`. Với mỗi cách tính, `$multiply` nhân số lượng với đơn giá và `$sum` cộng lại. Không cộng lặp tổng đơn sau khi tách mảng.
+4. `stored` và `atPurchase` phải bằng 15.500.000 đ với dữ liệu mẫu. Nếu không khớp, ứng dụng báo lỗi. Thử laptop 14.000.000 đ thì `simulated` là 14.500.000 đ. Pipeline không có bước ghi kết quả vào collection.
+
+Ở slide 29, mỗi document đầu vào là một đơn. Bước thống kê theo trạng thái không tách mảng hàng hóa. Nhờ vậy `$sum: 1` đếm số đơn chính xác. `$push` liệt kê mã đơn để đối chiếu trên bộ dữ liệu nhỏ này.
 
 ## Ranh giới kiểm tra
 

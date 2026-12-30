@@ -1,8 +1,9 @@
 """Các thao tác nghiệp vụ. Tất cả giá trị tiền đều là số nguyên VND."""
 
+import json
 import re
 
-from .database import KEYS, data
+from .database import KEYS, ROOT, data, demo_issues
 
 DEMO = data("demo")
 TAG = {"_id": DEMO["_id"], "orderId": DEMO["orderId"]}
@@ -17,6 +18,37 @@ PIPELINE = [
     },
     {"$sort": {"_id": 1}},
 ]
+
+
+# Giữ thống kê tổng quan gọn nhẹ. Chỉ cần danh sách mã cho bước 04.
+DEMO_PIPELINE = [
+    {"$sort": {"orderId": 1}},
+    {"$group": {**PIPELINE[0]["$group"], "orderIds": {"$push": "$orderId"}}},
+    PIPELINE[1],
+]
+PRICE_PIPELINE = json.loads(
+    (ROOT / "scripts/price_pipeline.json").read_text(encoding="utf-8")
+)
+
+
+def verify_price(db, trial_price=14_000_000):
+    """Tính hai tổng trên cùng một bản ghi. Không cập nhật đơn hay danh mục."""
+    require(
+        type(trial_price) is int and 0 <= trial_price <= 1_000_000_000,
+        "Giá giả định phải là số nguyên từ 0 đến 1 tỷ đồng.",
+    )
+    row = next(
+        db.orders.aggregate(PRICE_PIPELINE, let={"trialPrice": trial_price}), None
+    )
+    require(
+        row and any(x["productId"] == "SP001" for x in row["lines"]),
+        "Không tìm thấy ORD003 có laptop SP001.",
+    )
+    require(
+        row["stored"] == row["atPurchase"],
+        "Tổng lưu trong ORD003 không khớp với các dòng hàng.",
+    )
+    return row
 
 
 def require(check, msg):
@@ -139,11 +171,8 @@ def summary(db):
 
 def step(db, n):
     if n == 1:
-        require(
-            db.orders.count_documents({}) == 2
-            and all(db.orders.find_one(o) for o in data("orders")),
-            "Kiểm tra hai đơn nền và đảm bảo ORD001 chưa tồn tại.",
-        )
+        issues = demo_issues(db)
+        require(not issues, " ".join(issues))
         doc = create_order(db, "ORD001", "CUS001", [("SP001", 1)], demo=True)
         return {"acknowledged": True, "document": doc}
     if n == 2:
@@ -163,13 +192,15 @@ def step(db, n):
             "status": db.orders.find_one(TAG)["status"],
         }
     if n == 4:
-        return summary(db)
+        return list(db.orders.aggregate(DEMO_PIPELINE))
     if n == 5:
         r = db.orders.delete_one({**TAG, "status": "Completed"})
         require(r.deleted_count == 1, "Chỉ xóa đơn trình diễn đã hoàn tất.")
+        remaining = list(db.orders.find({}, {"_id": 0}).sort("orderId"))
         return {
             "deletedCount": r.deleted_count,
             "findOne": db.orders.find_one({"orderId": "ORD001"}),
-            "remaining": sorted(db.orders.distinct("orderId")),
+            "remaining": [o["orderId"] for o in remaining],
+            "total": sum(o["total"] for o in remaining),
         }
     raise ValueError("Bước không hợp lệ.")

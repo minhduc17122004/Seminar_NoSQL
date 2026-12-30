@@ -1,86 +1,72 @@
-# Lời dẫn cho trang 15–22
+# Lời dẫn và thao tác cho slide 23–31
 
-Đức trình bày 10 phút, anh Thuật trình bày 15 phút bao gồm thời gian thao tác. Dùng [kịch bản thực hành](demo_guide.md) để đối chiếu khi tập.
+Đức phụ trách tình huống và mô hình. Anh Thuật tiếp lời bằng cách mở chính đơn đã phân tích. [Bảng thao tác và ảnh dự phòng](demo_guide.md) dùng cho lúc tổng duyệt.
 
-## 15. Laptop và tai nghe có cần cùng bộ thông số?
+## Đức · Phần tình huống trong lượt trình bày 10 phút
 
-**Đức · 2 phút**
+Dành khoảng 1 phút đầu cho phần chuyển ý từ các mô hình. Bốn trang sau chiếm 9 phút còn lại.
 
-Giả sử An mua một laptop giá 15 triệu và một tai nghe giá 500 nghìn. Nhân viên mở đơn ORD003 và thấy cả hai món, tổng cộng 15,5 triệu đồng. Câu hỏi đầu tiên là nên lưu thông tin nào về từng sản phẩm.
+### 23 · Tình huống (1 phút 30 giây)
 
-Nếu thêm một mẫu tai nghe mới, cửa hàng cần biết thời lượng pin. Laptop lại có RAM và CPU. Ta có thể đặt cả hai trong products và để mỗi sản phẩm mang bộ thông số phù hợp với nó.
+“An vừa đặt một laptop Core i5, RAM 16 GB giá 15 triệu và một tai nghe Bluetooth giá 500 nghìn. Đơn ORD003 của An có tổng giá trị 15,5 triệu đồng. Giả sử ngày mai cửa hàng hạ giá laptop xuống 14 triệu. Khi An mở lại đơn cũ, bạn ấy sẽ thấy tổng bao nhiêu?”
 
-Nếu tuần sau laptop giảm giá, khi mở lại ORD003, An nên thấy giá nào?
+Mời lớp dự đoán và giữ lại hai con số 14,5 và 15,5 triệu để cuối phần demo đối chiếu. “Còn một câu hỏi nữa. Laptop cần lưu CPU và RAM, trong khi tai nghe cần lưu kết nối và thời lượng pin. Ta tổ chức hai loại sản phẩm này ra sao?”
 
-## 16. Trường nào cần có để trả lời câu hỏi?
+### 24 · Phân tích yêu cầu nghiệp vụ (2 phút)
 
-**Đức · 3 phút**
+“Nhân viên nhận cuộc gọi của An sẽ cần tìm cách liên hệ, xem đơn có mấy món và giá từng món lúc mua. Nếu An hỏi pin tai nghe dùng được bao lâu, nhân viên lại phải tra thông số sản phẩm. Với quản lý cửa hàng, câu hỏi là hôm nay còn những đơn nào đang chờ và mỗi trạng thái có tổng giá trị bao nhiêu.”
 
-Cửa hàng cần liên hệ với khách. Hồ sơ của An có thể có email, còn khách khác có số điện thoại. Trường liên hệ có thể khác nhau nhưng mã khách giúp hệ thống tìm đúng người, kể cả khi hai người trùng tên.
+Chỉ lần lượt vào hai cột trên slide. “Mỗi câu hỏi quyết định dữ liệu nào cần được lưu cùng nhau. Từ đây ta có thể chọn cách lưu phù hợp.”
 
-Đơn giao tận nhà có thể có shippingAddress. Đơn nhận tại quầy có thể có pickupStoreId. Khi cần liệt kê các đơn đang chờ, nhân viên vẫn dùng cùng trường status. Để tìm đơn của riêng An, ta lọc thêm customerId.
+### 25 · Vì sao chọn MongoDB? (2 phút)
 
-Nếu một đơn thiếu địa chỉ, hãy kiểm tra cách nhận hàng trước khi kết luận dữ liệu bị thiếu.
+“Cùng một collection sản phẩm, ta cho mỗi loại một bộ thông số riêng trong specs. Còn những món thường được đọc cùng đơn thì nhúng vào items. Nhờ vậy, nhân viên đọc trọn đơn bằng một lần tìm. find lọc các đơn đang chờ, aggregate nhóm theo trạng thái và cộng tổng tiền.”
 
-## 17. Chọn mô hình theo truy vấn của cửa hàng
+“SQL cũng có thể lưu giá lúc đặt. Lý do nhóm chọn MongoDB cho tình huống này là sự đa dạng của thông số và nhu cầu đọc trọn đơn. Khi dữ liệu lớn, MongoDB còn hỗ trợ phân mảnh theo shard key. Hôm nay chúng ta dùng một máy chủ để minh họa cách tổ chức và truy vấn dữ liệu.”
 
-**Đức · 2 phút**
+### 26 · Thiết kế mô hình dữ liệu SalesDB (3 phút 30 giây)
 
-Có ba nhu cầu chính. Thông số sản phẩm thay đổi theo loại hàng. Khi mở đơn, nhân viên muốn đọc tất cả các món cùng lúc. Cuối ngày, cửa hàng cần lọc và tổng hợp theo trạng thái. MongoDB đáp ứng cả ba nhu cầu này.
+Chỉ từ ORD003 sang CUS001, SP001 và SP002. “Mã khách dùng để tra hồ sơ An. Mã sản phẩm dùng để tra thông số tại danh mục. Nếu nhà sản xuất bổ sung thông số, ta có thể cập nhật hồ sơ sản phẩm mà vẫn giữ dữ liệu đơn.”
 
-Nếu cần tra giỏ hàng theo mã phiên, có thể dùng Key-Value. Nếu cần lưu nhật ký lớn theo thời gian, có thể cân nhắc Wide-Column. Graph giúp tìm quan hệ mua kèm. SQL vẫn phù hợp với thanh toán có nhiều ràng buộc. MongoDB cũng hỗ trợ giao dịch ACID.
+“Trong mỗi dòng hàng, nhóm lưu cả tên, số lượng và đơn giá lúc đặt. Nhân số lượng với đơn giá từng dòng, rồi cộng lại, ta được 15,5 triệu đồng. Cách này lặp một phần dữ liệu nhưng cho phép xem lại giá đã bán. Khi tạo đơn, phải kiểm tra tổng khớp với từng dòng.”
 
-Vậy dữ liệu nào nên nằm ngay trong đơn và dữ liệu nào chỉ cần tham chiếu bằng mã?
+**Bàn giao.** “Mời anh Thuật mở ORD003 để cả lớp thấy hai cách lưu ngay trên dữ liệu thật. Trước khi giả định giảm giá, nếu An đặt thêm một laptop thì danh sách đơn đang chờ sẽ đổi thế nào?”
 
-## 18. Mã để tra cứu, giá để lưu lịch sử
+## Anh Thuật · 15 phút
 
-**Đức · 3 phút**
+### 27 · Đơn hàng trong MongoDB (5 phút)
 
-Ba đoạn trên slide là ví dụ rút gọn. CUS001 xác định khách An. SP001 là laptop có specs gồm ram và cpu. Một tai nghe SP002 có thể chỉ có specs.connection. Nhóm có thể bổ sung trường khác khi phát sinh nhu cầu.
+Mở **Trình diễn → Ba collection**. “SalesDB có customers, products và orders. Hiện tại có hai đơn. ORD002 của Bình đã hoàn tất, ORD003 của An đang chờ. ORD001 là đơn chúng ta sắp tạo. Mã đơn chỉ định danh đơn hàng.”
 
-Trong đơn ORD001, customerId trỏ đến khách, productId xác định sản phẩm. Mảng items giữ tên và giá lúc mua. Vì vậy, khi danh mục đổi giá, đơn cũ vẫn giữ nguyên. Đổi lại, ta phải lưu lặp một phần thông tin sản phẩm.
+Mở **So sánh sản phẩm**. “Cùng là sản phẩm, hai document đều có tên và giá, nhưng chỉ laptop có specs.cpu và specs.ram. Chỉ tai nghe có specs.connection và specs.batteryHours. Ở đây ta tìm thấy câu trả lời cho An là 30 giờ.”
 
-Đức chuyển lời cho anh Thuật bằng câu hỏi “Nếu An đặt thêm một laptop, SalesDB sẽ thay đổi ra sao?”
+Mở **Đơn ORD003**. Lần lượt chọn ba mục làm nổi bật. “MongoDB lưu document dưới dạng BSON. Đây là bản JSON rút gọn để dễ đọc. Đi từ SalesDB đến orders, tìm document ORD003, vào mảng items, lấy trường price của phần tử đầu tiên. Con số là 15 triệu đồng. Mã sản phẩm còn cho phép tra thông số gốc khi cần.”
 
-## 19. Từ cơ sở dữ liệu đến một trường trong đơn
+“Streamlit gửi lệnh qua PyMongo. Mình có thể xem dữ liệu trong Compass và chạy các lệnh tương đương bằng mongosh.” Chỉ dùng một luồng ghi trong mỗi lượt.
 
-**Anh Thuật · 5 phút**
+### 28 · Tạo và tìm đơn hàng (2 phút)
 
-MongoDB là hệ quản trị cơ sở dữ liệu hướng tài liệu. Ta đọc từ lớn đến nhỏ. SalesDB là database, orders là một collection, đơn ORD003 là một document và status là một field. MongoDB lưu document dưới dạng BSON, còn ví dụ trên slide dùng JSON cho dễ đọc.
+“An đặt thêm một laptop SP001 trước đợt giảm giá. Hãy đoán xem bây giờ có mấy đơn chờ.” Bấm **01**, chỉ vào ORD001 giá 15 triệu. Bấm **02**, đối chiếu ORD001 và ORD003. “find chọn Pending, còn phần chiếu giới hạn kết quả ở mã đơn, trạng thái và tổng tiền. Hai đơn có tổng giá trị 30,5 triệu. ORD002 đã hoàn tất nên được lọc ra.”
 
-Atlas cung cấp môi trường đám mây. Nhóm cũng có thể dùng MongoDB cục bộ. Với cả hai cách, mongosh dùng để nhập lệnh và Compass giúp quan sát các document. Bắt đầu với ORD002 đã hoàn tất và ORD003 đang chờ. ORD001 chưa tồn tại.
+### 29 · Cập nhật và thống kê (3 phút)
 
-Hãy dự đoán có bao nhiêu đơn đang chờ nếu An đặt thêm một laptop.
+Bấm **03**. “Bộ lọc kiểm tra đơn mẫu đang chờ. $set chỉ đổi status. Một đơn khớp, một đơn thay đổi, tổng giá trị vẫn là 15 triệu.”
 
-## 20. Tạo ORD001 rồi lọc các đơn đang chờ
+Bấm **04**. “Mỗi document đầu vào là một đơn. $sum cộng total để có giá trị, cộng 1 để đếm đơn. $push gom mã để lớp đối chiếu. Nhóm Completed có ORD001 và ORD002, 15 cộng 1 bằng 16 triệu. Nhóm Pending chỉ còn ORD003 với 15,5 triệu.”
 
-**Anh Thuật · 3 phút**
+Hỏi lớp trước khi giải thích. “31,5 triệu có phải số tiền đã thu? Dữ liệu cho biết giá trị đơn hàng. Muốn xác định thực thu, ta cần thêm thông tin thanh toán.”
 
-An đặt một laptop SP001. Trước khi thêm, cần xác nhận CUS001 và SP001 tồn tại, kiểm tra số lượng rồi tính tổng từ các dòng hàng. Một chiếc giá 15 triệu đồng nên tổng của ORD001 là 15 triệu. Nhóm chọn trạng thái ban đầu là Pending.
+### 30 · Xóa đơn mẫu (2 phút)
 
-Ở bước đọc, bộ lọc chọn những đơn đang chờ. Phép chiếu quyết định các trường cần hiện. Dự kiến hai đơn thỏa điều kiện là ORD001 và ORD003. ORD002 đã hoàn tất nên không xuất hiện. Ở đây ta lọc tất cả đơn Pending, chưa giới hạn theo khách.
+“Để trả dữ liệu về ban đầu, mình kiểm tra orderId, _id riêng của bản ghi trình diễn và trạng thái Completed.” Bấm **05**. “Một bản ghi bị xóa, tìm lại trả null. Hai đơn nền vẫn còn, tổng 16,5 triệu. Bình nhận tại quầy nên có pickupStoreId, An nhận tại nhà nên có shippingAddress. Cửa hàng thường giữ lịch sử đơn đã hủy để đối soát.”
 
-Giờ nhân viên xử lý xong ORD001. Đơn nào sẽ còn trong danh sách chờ?
+### 31 · Kiểm chứng giá ORD003 (3 phút)
 
-## 21. Một đơn đổi nhóm, tổng giá trị vẫn giữ nguyên
+“Quay lại câu hỏi Đức đặt ra. Nếu ngày mai laptop còn 14 triệu, An sẽ thấy 14,5 hay 15,5 triệu?” Đợi lớp trả lời rồi bấm **Kiểm chứng giá ORD003**.
 
-**Anh Thuật · 4 phút**
+“Cột lúc đặt lấy giá từ mỗi món trong đơn. Cột giả định chỉ thay giá laptop trong phép tính. Tổng lưu trên ORD003 và tổng tính từ các món đều là 15,5 triệu. Con số 14,5 triệu là giá trị nếu mua hai món theo mức giá giả định.”
 
-Bắt đầu ở bước 03. Chỉ đổi status của ORD001 thành Completed. Trước khi đổi, nhóm Pending có 30,5 triệu, còn Completed có 1 triệu. Sau khi đổi, 15 triệu từ ORD001 chuyển từ nhóm chờ sang nhóm hoàn tất.
-
-Đến bước 04, gom theo status và tính hai đại lượng. Cộng total cho biết tổng giá trị, còn cộng 1 cho từng đơn cho biết số lượng. Completed gồm 15 triệu và 1 triệu. Pending chỉ còn ORD003 trị giá 15,5 triệu. Dòng cả hai nhóm là phép cộng để đối chiếu.
-
-31,5 triệu là tổng giá trị ba đơn, gồm cả đơn đang chờ. Số này chưa cho biết cửa hàng đã thu được bao nhiêu tiền.
-
-## 22. Xóa đúng đơn mẫu và kiểm tra lại
-
-**Anh Thuật · 3 phút**
-
-Chỉ chọn mã ORD001. Sau khi xóa, kết quả mong đợi là một đơn bị xóa. Khi tìm lại theo mã, findOne() trả về null. Kiểm tra thêm ORD002 và ORD003 để xác nhận hai đơn nền vẫn còn.
-
-Đây là bước dọn dữ liệu phục vụ buổi trình diễn. Trong hệ thống bán hàng thực, nhóm có thể lưu trạng thái Cancelled để giữ lịch sử hủy đơn. Các trạng thái Pending, Completed và Cancelled là quy ước của ví dụ SalesDB.
-
-Kết lại bằng một câu hỏi cho lớp. Nếu thêm đồng hồ thông minh có trường chống nước, cần sửa lại những document laptop nào?
+Nếu còn thời gian, gõ 13000000, nhấn Enter và chỉ vào tổng 13,5 triệu. “Giá trị đơn cũ vẫn giữ nguyên. Chúng ta vừa trả lời cả hai câu hỏi về thông số riêng và giá lúc đặt. Mời Ngân tiếp tục phần quiz.”
 
 ## Quiz
 

@@ -1,8 +1,10 @@
 # SalesDB · Seminar NoSQL (IT004)
 
-SalesDB là ứng dụng quản lý đơn hàng dùng Streamlit, PyMongo và MongoDB. Trong phần trình diễn, bạn sẽ tạo một đơn hàng, tìm các đơn đang chờ, cập nhật trạng thái, thống kê giá trị đơn và xóa đơn mẫu.
+Nếu ngày mai laptop giảm từ 15 xuống 14 triệu đồng, đơn ORD003 của An sẽ hiển thị bao nhiêu? Nhóm 4 dùng Streamlit, PyMongo và MongoDB để khám phá dữ liệu, xử lý đơn mới và kiểm chứng giá lúc mua bằng một truy vấn chỉ đọc.
 
-[Kịch bản 10 phút](docs/demo_guide.md) · [Thiết kế dữ liệu](docs/database_design.md) · [Compass và Atlas](docs/installation.md) · [Lời dẫn và quiz](docs/presentation_script.md) · [Ảnh dự phòng](screenshots/)
+[Trình diễn 15 phút](docs/demo_guide.md) · [Thiết kế dữ liệu](docs/database_design.md) · [Compass và Atlas](docs/installation.md) · [Lời dẫn trang 23–31 và quiz](docs/presentation_script.md) · [Ảnh dự phòng](screenshots/)
+
+![Xem đơn ORD003 và trường tham chiếu](screenshots/order.png)
 
 ## Cài đặt lần đầu trên Windows
 
@@ -71,19 +73,23 @@ $env:MONGODB_URI = "mongodb://127.0.0.1:27017"
 
 Để kết thúc, nhấn **Ctrl+C** trong cửa sổ Streamlit rồi chạy `docker stop salesdb-seminar`.
 
-## Trình diễn trong 5 bước
+## Trình diễn theo slide 23–31
 
-Trên trang **Tổng quan**, chọn **Mở phần trình diễn**. Trước bước 1, danh sách đơn chỉ gồm `ORD002` và `ORD003`.
+Từ **Tổng quan**, bấm **Mở phần trình diễn**. Dùng dữ liệu mẫu trên một máy chủ thử riêng. Mỗi lượt chỉ có một người thao tác, chọn Streamlit hoặc mongosh để ghi dữ liệu. Có thể quan sát trên Compass.
 
-| Bước | Kết quả cần thấy |
-| --- | --- |
-| 01 · Create | An đặt một laptop giá 15.000.000 đ. Đơn ORD001 có trạng thái Pending. |
-| 02 · Read | Truy vấn trả về hai đơn Pending là ORD001 và ORD003. |
-| 03 · Update | ORD001 chuyển sang Completed. MongoDB báo một đơn được sửa. |
-| 04 · Aggregate | Hai đơn Completed có tổng giá trị 16.000.000 đ. Một đơn Pending có giá trị 15.500.000 đ. |
-| 05 · Delete | ORD001 bị xóa. Truy vấn lại trả về `null`, còn ORD002 và ORD003. |
+| Slide | Thao tác | Kết quả cần thấy |
+| --- | --- | --- |
+| 23–27 | [Khám phá](screenshots/overview.png) | Đối chiếu hai sản phẩm và hai đơn ORD002, ORD003. Chọn từng mục để làm nổi bật mã tham chiếu, mảng items và giá lúc mua. |
+| 28 | [01 · Tạo](screenshots/buoc1.png) | Trước khi giảm giá, An đặt thêm một laptop giá 15.000.000 đ. ORD001 đang chờ. |
+| 28 | [02 · Tìm](screenshots/buoc2.png) | Hai đơn Pending là ORD001 và ORD003, tổng 30.500.000 đ. |
+| 29 | [03 · Cập nhật](screenshots/buoc3.png) | ORD001 chuyển sang Completed. Một bản ghi khớp và một bản ghi được sửa. |
+| 29 | [04 · Thống kê](screenshots/buoc4.png) | Completed có 2 đơn, tổng 16.000.000 đ. Pending còn 1 đơn, tổng 15.500.000 đ. Chưa thể suy ra số tiền thực thu. |
+| 30 | [05 · Xóa đơn mẫu](screenshots/buoc5.png) | Tìm lại ORD001 trả về `null`. ORD002 và ORD003 còn nguyên, tổng 16.500.000 đ. |
+| 31 | [Kiểm chứng](screenshots/price.png) | Laptop giả định 14 triệu cho tổng tính thử 14,5 triệu đồng. Đơn cũ vẫn là 15,5 triệu đồng. |
 
-Chọn **Lặp lại từ đầu** để diễn lại. Nếu dừng giữa chừng, mở **Khôi phục khi buổi tập bị gián đoạn** → **Đặt lại đơn trình diễn**. Thao tác này chỉ xóa ORD001 có định danh của kịch bản.
+Chọn **Kiểm chứng giá ORD003** sau bước 05. Nhập mức giá khác rồi nhấn Enter để tính thử. Cả đơn hàng lẫn danh mục đều được giữ nguyên. **Lặp lại từ đầu** mở lại màn hình khám phá. Nếu buổi tập bị gián đoạn, xem [hướng dẫn tiếp tục và đặt lại](docs/demo_guide.md#khôi-phục-giữa-buổi).
+
+![So sánh giá lúc mua và giá giả định](screenshots/price.png)
 
 ## Kiểm thử và xử lý sự cố
 
@@ -93,7 +99,7 @@ Khi MongoDB đang chạy, mở PowerShell thứ hai tại thư mục dự án v�
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Kết quả đã kiểm thử là **20 passed**. Mỗi ca tạo rồi xóa một database tạm trên `127.0.0.1:27017`. Bộ kiểm thử luôn dùng địa chỉ này, kể cả khi ứng dụng trỏ tới Atlas.
+Bộ kiểm thử gồm **34 ca**, trong đó có ba lượt chạy liên tiếp, khôi phục sau khi tải lại, thử nhiều mức giá và kiểm tra dữ liệu trước và sau phép tính. Mỗi ca tạo rồi xóa một database tạm trên `127.0.0.1:27017`. Bộ kiểm thử luôn dùng địa chỉ này, kể cả khi ứng dụng trỏ tới Atlas.
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |
@@ -128,7 +134,7 @@ Kết quả đã kiểm thử là **20 passed**. Mỗi ca tạo rồi xóa một
 | 2 | Mô hình Key-Value và Document | Slide, sơ đồ, so sánh và câu hỏi quiz |
 | 3 | Mô hình Wide-Column và Graph | Slide, sơ đồ, so sánh và câu hỏi quiz |
 | 4 | Use case thương mại điện tử và thiết kế dữ liệu | Slide phân tích, cấu trúc collection và dữ liệu mẫu |
-| 5 | MongoDB và demo CRUD | Môi trường demo, script thao tác và phương án dự phòng |
+| 5 | MongoDB, CRUD, thống kê và kiểm chứng giá | Môi trường demo, script thao tác và phương án dự phòng |
 
 Các thành viên cùng rà soát nội dung và tổng duyệt. Thành viên 4 và 5 thống nhất cấu trúc dữ liệu demo; thành viên 2 và 3 phối hợp hoàn thiện quiz.
 
@@ -140,22 +146,10 @@ Các thành viên cùng rà soát nội dung và tổng duyệt. Thành viên 4 
 | 08–18 phút | Bốn mô hình NoSQL |
 | 18–20 phút | Tổng kết mô hình và chuyển sang tình huống thực tế |
 | 20–30 phút | Phân tích thương mại điện tử và thiết kế dữ liệu |
-| 30–35 phút | Giới thiệu MongoDB và môi trường demo |
-| 35–45 phút | Demo CRUD và truy vấn |
+| 30–35 phút | Khám phá document, tham chiếu và dữ liệu nhúng |
+| 35–45 phút | Thao tác với ORD001 và kiểm chứng giá ORD003 |
 | 45–55 phút | Quiz và tương tác |
 | 55–60 phút | Q&A và kết luận |
-
-## Demo MongoDB
-
-Demo sử dụng một đơn hàng mẫu trong collection `orders`, thực hiện lần lượt:
-
-- **Create:** thêm đơn hàng.
-- **Read:** tìm đơn hàng theo trạng thái.
-- **Update:** cập nhật trạng thái đơn hàng.
-- **Aggregate:** đếm và tính tổng giá trị đơn theo trạng thái.
-- **Delete:** xóa đơn hàng mẫu.
-
-Chuẩn bị trước database, collection, dữ liệu và kiểm thử lệnh. Chỉ sử dụng dữ liệu mẫu, không đưa thông tin cá nhân thật vào demo. Chuẩn bị ảnh chụp màn hình hoặc video dự phòng nếu môi trường demo trực tiếp gặp sự cố.
 
 ## Kế hoạch chuẩn bị
 

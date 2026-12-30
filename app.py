@@ -6,53 +6,21 @@ from html import escape
 import streamlit as st
 from pymongo.errors import DuplicateKeyError, PyMongoError
 
-from app.database import KEYS, URI, connect, setup
+from app.database import KEYS, ROOT, URI, connect, setup
+from app.presentation import clear_demo, demo, money
 from app.services import (
     STATES,
     TAG,
     create_order,
     delete_profile,
     save_profile,
-    step,
     summary,
 )
 
 st.set_page_config(
     page_title="SalesDB · IT004", page_icon=":material/storefront:", layout="wide"
 )
-st.markdown(
-    """<style>
-[data-testid="stHeader"] {background:transparent}
-.block-container {padding-top:2.7rem;max-width:1410px}
-[data-testid="stSidebar"] {background:#0b3342}
-[data-testid="stSidebar"] p,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] small {color:#e0f7f4}
-[data-testid="stSidebar"] [data-testid="stRadio"] label {padding:.65rem .9rem;border-radius:.6rem;width:100%;margin-bottom:.15rem}
-[data-testid="stSidebar"] label:has(input:checked) {background:#16605f}
-[data-testid="stSidebar"] [role="radiogroup"] {width:100%;gap:.25rem}
-[data-testid="stSidebar"] [role="radiogroup"] label>div:first-child {display:none}
-[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#154958}
-[data-testid="stVerticalBlockBorderWrapper"],[data-testid="stMetric"] {background:white;border-color:#dbe6eb!important}
-[data-testid="stMetric"] {padding:1rem 1.3rem;border-radius:14px;border:1px solid}
-[data-testid="stMetricValue"] {font-weight:650;color:#0a5261;letter-spacing:-1px}
-h1,h2,h3 {letter-spacing:-.035em}
-.kicker {color:#00776d;font-size:.78rem;font-weight:bold;letter-spacing:.13em}
-.brand {font-size:2rem;letter-spacing:-.055em;font-weight:750;color:white}
-.brand span{color:#59dbc2}
-.rail {display:flex;gap:8px;margin:4px 0 9px}
-.rail div {flex:1;border-top:4px solid #cfdde2;padding:.55em 0;color:#5b7480;font-size:.9rem}
-.rail .done {border-color:#5ec1ac;color:#00776d}
-.rail .now {border-color:#00776d;color:#004f4b;font-weight:bold}
-.amount {font-size:1.65rem;font-weight:bold}
-.bar {height:12px;background:#eaf1f4;border-radius:5px;margin:6px 0 18px;overflow:hidden}
-.bar div {height:100%;border-radius:5px}
-@media(max-width:640px){.rail div{font-size:.68rem}.block-container{padding-top:4rem}}
-</style>""",
-    unsafe_allow_html=True,
-)
-
-
-def money(n):
-    return f"{n:,} đ".replace(",", ".")
+st.html(ROOT / "app/style.css")
 
 
 def refresh(msg):
@@ -123,14 +91,16 @@ def dashboard(db):
         graph(groups)
         st.caption("Tổng giá trị bao gồm cả đơn chưa thanh toán hoặc đã hủy.")
     with right.container(border=True):
-        st.subheader("Kịch bản ORD001")
+        st.subheader("Từ đơn hàng đến truy vấn")
         order = db.orders.find_one(TAG)
         st.write(
             "Đơn mẫu đang ở trạng thái " + order["status"]
             if order
-            else "An đặt thêm một laptop giá 15.000.000 đ."
+            else "Nếu laptop giảm giá, đơn cũ của An có đổi?"
         )
-        st.write("Tạo đơn, tìm đơn chờ, cập nhật, thống kê và xóa đơn mẫu.")
+        st.write(
+            "Khám phá ORD003, thực hiện 5 thao tác MongoDB và kiểm chứng giá lúc mua."
+        )
         st.button(
             "Mở phần trình diễn",
             icon=":material/play_arrow:",
@@ -286,126 +256,6 @@ def orders(db):
         documents(row)
 
 
-STEPS = [
-    (
-        "Create",
-        "Tạo đơn ORD001",
-        "An mua một laptop SP001 với giá 15.000.000 đ.",
-        "db.orders.insertOne(order)",
-    ),
-    (
-        "Read",
-        "Tìm đơn đang chờ",
-        "Lọc theo trạng thái và chỉ trả về ba trường cần xem.",
-        """db.orders.find(
-  { status: "Pending" },
-  { _id: 0, orderId: 1, total: 1, status: 1 }
-).sort({ orderId: 1 })""",
-    ),
-    (
-        "Update",
-        "Hoàn tất ORD001",
-        "Chỉ thay đổi trạng thái. Đơn giá và các dòng hàng được giữ nguyên.",
-        """db.orders.updateOne(
-  { orderId: "ORD001", _id: "seminar-salesdb-ORD001",
-    status: "Pending" },
-  { $set: { status: "Completed" } }
-)""",
-    ),
-    (
-        "Aggregate",
-        "Thống kê theo trạng thái",
-        "Nhóm theo status, cộng tổng tiền và đếm số đơn.",
-        """db.orders.aggregate([
-  { $group: { _id: "$status",
-      totalValue: { $sum: "$total" },
-      count: { $sum: 1 } } },
-  { $sort: { _id: 1 } }
-])""",
-    ),
-    (
-        "Delete",
-        "Xóa đơn mẫu ORD001",
-        "Xóa đúng đơn mẫu đã hoàn tất rồi tìm lại để kiểm chứng.",
-        """db.orders.deleteOne({
-  orderId: "ORD001", _id: "seminar-salesdb-ORD001",
-  status: "Completed"
-})
-db.orders.findOne({ orderId: "ORD001" })""",
-    ),
-]
-
-
-def demo(db):
-    state = st.session_state
-    if "last" not in state:
-        existing = db.orders.find_one(TAG)
-        state.last = (
-            0 if not existing else (3 if existing["status"] == "Completed" else 1)
-        )
-    last = state.last
-    st.title("Vòng đời một đơn hàng")
-    rail = "".join(
-        f'<div class="{"now" if i == last else "done" if i < last else ""}">{i:02}　{s[0]}</div>'
-        for i, s in enumerate(STEPS, 1)
-    )
-    st.markdown('<div class="rail">' + rail + "</div>", unsafe_allow_html=True)
-    left, right = st.columns([1, 1.1])
-    index = max(1, last)
-    _name, title, desc, query = STEPS[index - 1]
-    with left.container(border=True):
-        st.caption("SALESDB   /   orders     ·     MQL")
-        st.subheader(title if last else "Trước khi bắt đầu")
-        st.write(
-            desc
-            if last
-            else "Kiểm tra hai đơn nền ORD002 và ORD003. Đơn ORD001 sẽ được thêm ở bước đầu."
-        )
-        st.code(
-            query if last else "db.orders.find({}, { _id: 0, orderId: 1 })",
-            language="javascript",
-        )
-        if last == 4 and "result" in state:
-            graph(state.result)
-        if last == 1:
-            st.caption(
-                "order là document trong data/demo.json. Kiểm tra mã khách, mã hàng và giá trước khi ghi."
-            )
-        if last == 5:
-            st.success("Đã hoàn thành cả năm bước.")
-        if last < 5:
-            if st.button(
-                f"{last + 1:02}   {STEPS[last][1]}",
-                type="primary",
-                icon=":material/play_arrow:",
-                width="stretch",
-            ):
-                state.result = step(db, last + 1)
-                state.last += 1
-                st.rerun()
-        elif st.button("Lặp lại từ đầu", type="primary"):
-            state.pop("last", None)
-            state.pop("result", None)
-            st.rerun()
-    with right.container(border=True):
-        st.caption("KẾT QUẢ MONGODB   /   JSON")
-        if "result" in state:
-            documents(state.result)
-        else:
-            documents(
-                list(db.orders.find({}, {"_id": 0, "orderId": 1}).sort("orderId"))
-            )
-    with st.expander("Khôi phục khi buổi tập bị gián đoạn"):
-        st.write(
-            "Chỉ xóa ORD001 có mã định danh của kịch bản. Dữ liệu ngoài kịch bản sẽ được giữ nguyên."
-        )
-        if st.button("Đặt lại đơn trình diễn"):
-            db.orders.delete_one(TAG)
-            state.pop("last", None)
-            state.pop("result", None)
-            st.rerun()
-
-
 @st.cache_resource
 def database():
     try:
@@ -425,21 +275,18 @@ with st.sidebar:
         label_visibility="collapsed",
     )
     st.divider()
-    st.caption(
-        "MongoDB   ·   "
-        + ("Atlas / SRV" if URI.startswith("mongodb+srv") else "SalesDB")
+    st.html(
+        '<div class="dbtag">MongoDB　·　'
+        + ("Atlas" if URI.startswith("mongodb+srv") else "SalesDB")
+        + "</div>"
     )
     if st.button(
         "Tải lại dữ liệu", icon=":material/refresh:", width="stretch", type="primary"
     ):
-        st.session_state.pop("last", None)
-        st.session_state.pop("result", None)
+        clear_demo()
 try:
     db = database()
-    st.markdown(
-        '<div class="kicker">SALESDB　 /　 ' + escape(page.upper()) + "</div>",
-        unsafe_allow_html=True,
-    )
+    st.html('<div class="kicker">SALESDB　 /　 ' + escape(page.upper()) + "</div>")
     if "flash" in st.session_state:
         st.success(st.session_state.pop("flash"))
     if not set(KEYS).issubset(db.list_collection_names()):

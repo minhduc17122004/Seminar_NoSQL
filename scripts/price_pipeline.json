@@ -1,0 +1,22 @@
+[
+  {"$match": {"orderId": "ORD003"}},
+  {"$unwind": "$items"},
+  {"$set": {
+    "trialUnit": {"$cond": [
+      {"$eq": ["$items.productId", "SP001"]}, "$$trialPrice", "$items.price"
+    ]}
+  }},
+  {"$group": {
+    "_id": "$orderId",
+    "stored": {"$first": "$total"},
+    "atPurchase": {"$sum": {"$multiply": ["$items.quantity", "$items.price"]}},
+    "simulated": {"$sum": {"$multiply": ["$items.quantity", "$trialUnit"]}},
+    "lines": {"$push": {
+      "productId": "$items.productId",
+      "product": "$items.product",
+      "quantity": "$items.quantity",
+      "price": "$items.price",
+      "trialUnit": "$trialUnit"
+    }}
+  }}
+]
